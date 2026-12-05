@@ -21,7 +21,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -70,7 +70,7 @@ const templateTiles = [
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <div className="app-shell">
         <aside className="sidebar">
           <div className="brand-block">
@@ -251,7 +251,7 @@ function App() {
           </Routes>
         </main>
       </div>
-    </BrowserRouter>
+    </HashRouter>
   )
 }
 
