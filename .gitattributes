@@ -1,0 +1,5 @@
+# The standalone Ledgerline prototype is editable source, separate from the application stack.
+/index.html linguist-detectable=false
+
+# The Pages workflow publishes this Vite build output.
+/frontend/dist/**/*.html linguist-generated=true

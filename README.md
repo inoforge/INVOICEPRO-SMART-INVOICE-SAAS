@@ -1,72 +1,51 @@
 # InvoicePro
 
-InvoicePro is an early-stage smart invoicing and management SaaS project. The repository currently contains a React/TypeScript frontend, a layered ASP.NET Core API, an invoice calculation service, and a SQL Server persistence scaffold. It is not yet a complete production SaaS product.
+InvoicePro prototypes a small-business invoicing workflow with a React dashboard, an ASP.NET Core invoice calculator, and a standalone browser demo.
 
-## Features in this stage
+It brings client records, invoice drafting, and tax and discount calculations into one workflow for businesses that track them manually.
 
-- React and TypeScript frontend application built with Vite.
-- ASP.NET Core API with health, dashboard-summary, invoice-list, registration, and invoice-draft endpoints.
-- Layered domain, application, and infrastructure projects.
-- Decimal-based invoice line, tax, and discount calculations.
-- Unit tests for invoice calculations.
-- SQL Server 2022 development service and container builds for the API and frontend.
-- Development-only Swagger UI.
+## Features
 
-Authentication, durable invoice workflows, tenant isolation, and production deployment hardening are not implemented yet. The current API includes sample dashboard and invoice-list responses; do not treat these as persisted customer data.
+- The React dashboard shows example revenue, invoice statuses, and customer totals using sample data.
+- The API exposes a health check, sample dashboard and invoice-list endpoints, a registration request stub, and an endpoint that calculates draft invoice totals.
+- The C# calculator handles line and invoice discounts and tax-inclusive and tax-exclusive pricing. xUnit tests cover the calculation rules.
+- The standalone Ledgerline demo creates and edits clients and invoices, tracks invoice statuses, prints invoices through the browser, and imports and exports JSON backups. It stores data in the browser.
 
-## Technology
+## Tech stack and layout
 
-- Frontend: React, TypeScript, Vite, ESLint.
-- Backend: ASP.NET Core on .NET 8, C#.
-- Data: Microsoft SQL Server and Entity Framework Core.
-- Tests: xUnit.
-- Containers: Docker and Docker Compose.
+| Path | Stack and role |
+| --- | --- |
+| `frontend/` | React, TypeScript, and Vite dashboard with sample data |
+| `backend/src/InvoicePro.Api/` | ASP.NET Core on .NET 8, with Swagger in Development |
+| `backend/src/InvoicePro.Application/` and `backend/src/InvoicePro.Domain/` | C# invoice calculator and invoice models |
+| `backend/src/InvoicePro.Infrastructure/` | Entity Framework Core and SQL Server context |
+| `backend/tests/InvoicePro.UnitTests/` | xUnit tests for invoice calculation |
+| `index.html` | Standalone Ledgerline prototype with embedded CSS and JavaScript |
+| `docker-compose.yml` | SQL Server 2022, API, and frontend services |
 
-## Architecture
-
-The frontend is a Vite application. The API project hosts HTTP endpoints and registers the invoice calculator and EF Core DbContext. Application contains invoice calculation logic, Domain contains invoice models, and Infrastructure contains the SQL Server DbContext. Unit tests exercise the calculation service.
-
-## Project layout
-
-```text
-.
-|-- backend/
-|   |-- src/
-|   |   |-- InvoicePro.Api/             # HTTP API and composition root
-|   |   |-- InvoicePro.Application/     # Invoice calculation service
-|   |   |-- InvoicePro.Domain/          # Invoice models
-|   |   `-- InvoicePro.Infrastructure/  # EF Core SQL Server DbContext
-|   `-- tests/InvoicePro.UnitTests/     # xUnit calculation tests
-|-- frontend/
-|   |-- public/                         # Static public assets
-|   `-- src/                            # React app, styles, and assets
-|-- .env.example                        # Safe local environment template
-`-- docker-compose.yml                 # Local SQL Server and app services
-```
-
-There is no solution file or EF Core migration in the repository yet; use the project files directly. No separate SQL schema scripts are currently provided.
-
-## Prerequisites
-
-- .NET SDK 8.0.426 or a compatible .NET 8 feature-band SDK (see `backend/global.json`).
-- Node.js 22.12 or later and npm.
-- Docker Desktop with Docker Compose v2 for the container workflow, or a local SQL Server instance.
+The dashboard uses local sample data. Invoice persistence, authentication, and tenant isolation are future work. The SQL Server context provides a starting point for future migrations.
 
 ## Local setup
 
-1. Clone the repository and copy `.env.example` to `.env`.
-2. Replace `MSSQL_SA_PASSWORD` in `.env` with a unique, strong local password. `.env` is ignored by Git.
-3. Start SQL Server with `docker compose up -d db`.
-4. To run the API outside Docker, set the local password and connection string in the current shell. In PowerShell:
+Run the following from the repository root. The complete stack requires Docker with Compose v2. Copy the environment file, then replace the placeholder `MSSQL_SA_PASSWORD` in `.env` with a strong local password.
 
-	```powershell
-	$env:MSSQL_SA_PASSWORD = Read-Host 'Local SQL Server password'
-	$env:ConnectionStrings__Default = "Server=localhost,1433;Database=InvoicePro;User Id=sa;Password=$env:MSSQL_SA_PASSWORD;TrustServerCertificate=True"
-	```
+```sh
+cp .env.example .env
+docker compose up --build
+```
 
-	In a POSIX shell, export `MSSQL_SA_PASSWORD` and `ConnectionStrings__Default` with the equivalent local values. Do not commit real connection strings.
+The frontend is at `http://localhost:5173`. The API is at `http://localhost:8080`, with `/healthz` and Development Swagger at `/swagger`. To stop the services, run `docker compose down`.
 
-### Frontend
+For native development, use Node.js 24 with npm and a .NET 8 SDK matching [backend/global.json](backend/global.json). Start SQL Server with `docker compose up -d db`. Open a terminal at the repository root for each process.
+
+```bash
+read -rsp 'Local SQL Server password: ' invoicepro_sql_password
+printf '\n'
+export ConnectionStrings__Default="Server=localhost,1433;Database=InvoicePro;User Id=sa;Password=${invoicepro_sql_password};TrustServerCertificate=True"
+export ASPNETCORE_ENVIRONMENT=Development
+cd backend
+dotnet run --project src/InvoicePro.Api/InvoicePro.Api.csproj -- --urls http://localhost:8080
+```
 
 ```sh
 cd frontend
@@ -74,68 +53,20 @@ npm ci
 npm run dev
 ```
 
-Vite prints the local URL, normally `http://localhost:5173`.
+Open `index.html` from the repository root in a browser to try the standalone prototype without starting the API or database.
 
-### Backend
+## Checks
 
-From the repository root, with `ConnectionStrings__Default` configured in the current shell:
-
-```sh
-cd backend
-dotnet restore src/InvoicePro.Api/InvoicePro.Api.csproj
-dotnet run --project src/InvoicePro.Api/InvoicePro.Api.csproj
-```
-
-## SQL Server and EF Core migrations
-
-The DbContext is configured for SQL Server, but this repository does not yet contain migrations or schema scripts. No database schema is automatically applied at startup. After entity configuration is ready, install the EF tool if needed and create a migration from the `backend` directory:
+Run these commands from the repository root.
 
 ```sh
-cd backend
-dotnet tool install --global dotnet-ef --version 8.0.8
-dotnet ef migrations add InitialCreate --project src/InvoicePro.Infrastructure/InvoicePro.Infrastructure.csproj --startup-project src/InvoicePro.Api/InvoicePro.Api.csproj --output-dir Data/Migrations
-dotnet ef database update --project src/InvoicePro.Infrastructure/InvoicePro.Infrastructure.csproj --startup-project src/InvoicePro.Api/InvoicePro.Api.csproj
+(cd backend && dotnet test tests/InvoicePro.UnitTests/InvoicePro.UnitTests.csproj)
+(cd frontend && npm ci && npm run lint && npm run build)
 ```
 
-## Tests and quality checks
+## Screenshots / Demo
 
-```sh
-cd frontend
-npm run lint
-npm run build
-```
-
-```sh
-cd backend
-dotnet restore tests/InvoicePro.UnitTests/InvoicePro.UnitTests.csproj
-dotnet test tests/InvoicePro.UnitTests/InvoicePro.UnitTests.csproj
-dotnet build src/InvoicePro.Api/InvoicePro.Api.csproj --no-restore
-```
-
-## Docker
-
-Copy `.env.example` to `.env`, set a unique `MSSQL_SA_PASSWORD`, then build and start the stack:
-
-```sh
-docker compose up --build
-```
-
-The frontend is published on `http://localhost:5173`, the API on `http://localhost:8080`, and SQL Server on port `1433`. Stop the services with `docker compose down`. The named SQL Server volume persists local database data; `docker compose down -v` deletes that data.
-
-## Deployment guidance
-
-The Dockerfiles provide buildable application images, not a production deployment configuration. Before deploying, provision managed SQL Server, configure secrets through the hosting platform, terminate TLS at a trusted ingress, restrict network access, configure health checks and backups, and implement authentication, authorization, tenant isolation, and migration review. Do not use development credentials or sample API responses in production.
-
-## Security
-
-- Keep `.env`, local settings, and private keys out of Git. Only placeholder values belong in `.env.example`.
-- Compose requires `MSSQL_SA_PASSWORD` from the local environment; no default database password is embedded in the application.
-- Use a unique secret locally and a managed secret store in deployed environments. Rotate any real credential that has ever been committed or shared.
-
-## License
+- Screenshot — TODO
+- Hosted demo — TODO
 
 See [LICENSE](LICENSE).
-
-## Development status
-
-This is a functional project scaffold, not a finished SaaS product. The invoice calculator and its unit tests are implemented; persistence workflows, authentication, customer management, and production operations remain future work.
