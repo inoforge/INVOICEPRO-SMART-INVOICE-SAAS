@@ -12,16 +12,10 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { lazy, Suspense } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
+
+const RevenueChart = lazy(() => import('./RevenueChart'))
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -36,16 +30,6 @@ const statCards = [
   { label: 'Amount paid', value: '$94.2K', trend: '+8.2%', tone: 'green' },
   { label: 'Outstanding', value: '$34.2K', trend: '-4.3%', tone: 'amber' },
   { label: 'Overdue', value: '$14.6K', trend: '+2.1%', tone: 'red' },
-]
-
-const revenueData = [
-  { month: 'Jan', revenue: 12 },
-  { month: 'Feb', revenue: 18 },
-  { month: 'Mar', revenue: 16 },
-  { month: 'Apr', revenue: 21 },
-  { month: 'May', revenue: 24 },
-  { month: 'Jun', revenue: 19 },
-  { month: 'Jul', revenue: 28 },
 ]
 
 const recentInvoices = [
@@ -154,15 +138,9 @@ function App() {
                       </div>
 
                       <div className="chart-wrap">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={revenueData}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                            <XAxis dataKey="month" stroke="#8b93a7" />
-                            <YAxis stroke="#8b93a7" />
-                            <Tooltip />
-                            <Bar dataKey="revenue" fill="#3b82f6" radius={[8, 8, 0, 0]} />
-                          </BarChart>
-                        </ResponsiveContainer>
+                        <Suspense fallback={<p role="status">Loading monthly revenue…</p>}>
+                          <RevenueChart />
+                        </Suspense>
                       </div>
                     </article>
 

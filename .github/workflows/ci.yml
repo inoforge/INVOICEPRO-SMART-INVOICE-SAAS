@@ -4,22 +4,37 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  frontend:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --prefix frontend
-      - run: npm run lint --prefix frontend
-      - run: npm run build --prefix frontend
-
+      - name: Check the static showcase
+        run: |
+          test -s docs/index.html
+          test -s docs/showcase.css
+          node --check docs/project.js
+          node --check docs/showcase.js
+      - name: Check and build the web application
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+      - name: Test the calculator and build the API
+        working-directory: backend
+        run: |
+          dotnet test tests/InvoicePro.UnitTests/InvoicePro.UnitTests.csproj
+          dotnet build src/InvoicePro.Api/InvoicePro.Api.csproj

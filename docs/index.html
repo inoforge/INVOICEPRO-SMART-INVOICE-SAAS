@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An invoicing workspace for small businesses, with a draft calculator and a standalone browser prototype."
+    />
+    <meta name="theme-color" content="#162832" />
+    <title>InvoicePro | Inolex</title>
+    <link rel="stylesheet" href="showcase.css" />
+    <script defer src="project.js"></script>
+    <script defer src="showcase.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="shell site-header">
+      <span class="brand"
+        ><span class="brand-icon" aria-hidden="true">I</span>Inolex Technologies
+        Company Limited</span
+      >
+      <nav aria-label="Project">
+        <a href="#architecture">Architecture</a>
+        <a href="#features">Features</a>
+        <a
+          class="source"
+          href="https://github.com/inoforge/INVOICEPRO-SMART-INVOICE-SAAS"
+          >Source code <span aria-hidden="true">→</span></a
+        >
+      </nav>
+    </header>
+    <main id="main" class="shell">
+      <div class="project-intro">
+        <h1>InvoicePro</h1>
+        <p>
+          An invoicing workspace for small businesses, with a draft calculator
+          and a standalone browser prototype.
+        </p>
+      </div>
+      <section class="explorer" aria-label="Invoicing workbench showcase">
+        <div class="viewport">
+          <p class="viewport-label">
+            <span aria-hidden="true"></span>Invoicing workbench · 360°
+          </p>
+          <canvas
+            tabindex="0"
+            role="img"
+            aria-label="Interactive model of Invoicing workbench. Use the arrow keys to rotate, plus and minus to zoom, and Home to reset."
+          ></canvas>
+          <button
+            class="marker"
+            data-feature="0"
+            aria-label="Draft totals"
+            aria-pressed="false"
+            hidden
+          >
+            01</button
+          ><button
+            class="marker"
+            data-feature="1"
+            aria-label="Client records"
+            aria-pressed="false"
+            hidden
+          >
+            02</button
+          ><button
+            class="marker"
+            data-feature="2"
+            aria-label="Printing and backups"
+            aria-pressed="false"
+            hidden
+          >
+            03
+          </button>
+          <div class="controls" role="group" aria-label="Camera controls">
+            <button data-view="left" aria-label="Rotate left">←</button>
+            <button data-view="right" aria-label="Rotate right">→</button>
+            <button data-view="out" aria-label="Zoom out">−</button>
+            <button data-view="in" aria-label="Zoom in">+</button>
+            <button data-view="orbit" aria-pressed="false">Auto-orbit</button>
+            <button data-view="reset">Reset view</button>
+          </div>
+          <p class="stage-note" hidden>
+            The 3D view is unavailable in this browser. The feature labels
+            remain available.
+          </p>
+          <noscript
+            ><p class="stage-note">
+              Enable JavaScript to rotate the model. The project details are
+              below.
+            </p></noscript
+          >
+        </div>
+        <aside class="stage-panel">
+          <div id="selected-feature" aria-live="polite" aria-atomic="true">
+            <span class="caption">Explore the model</span>
+            <h2 id="active-title">Draft totals</h2>
+            <p id="active-copy">
+              The C# calculator handles line and invoice discounts, as well as
+              tax-inclusive and tax-exclusive pricing.
+            </p>
+          </div>
+          <div class="hotspot-list" role="group" aria-label="Feature hotspots">
+            <button
+              data-feature="0"
+              aria-pressed="false"
+              aria-controls="selected-feature"
+            >
+              <span>01</span>Draft totals</button
+            ><button
+              data-feature="1"
+              aria-pressed="false"
+              aria-controls="selected-feature"
+            >
+              <span>02</span>Client records</button
+            ><button
+              data-feature="2"
+              aria-pressed="false"
+              aria-controls="selected-feature"
+            >
+              <span>03</span>Printing and backups
+            </button>
+          </div>
+        </aside>
+      </section>
+      <div class="section-pair">
+        <section class="section">
+          <h2>Problem statement</h2>
+          <p>
+            Manual invoicing makes it hard to track clients, apply taxes and
+            discounts consistently, and review invoice status.
+          </p>
+        </section>
+        <section class="section" id="architecture">
+          <h2>Architecture &amp; stack</h2>
+          <p>
+            The React dashboard uses sample data. The ASP.NET Core API
+            calculates draft totals through an application service and defines
+            an Entity Framework Core context for SQL Server. The Ledgerline
+            prototype stores its own data locally in the browser.
+          </p>
+          <ul class="tech-list">
+            <li>React</li>
+            <li>TypeScript</li>
+            <li>Vite</li>
+            <li>ASP.NET Core</li>
+            <li>C#</li>
+            <li>SQL Server</li>
+          </ul>
+        </section>
+      </div>
+      <section class="section" id="features">
+        <h2>Key features</h2>
+        <ul class="feature-list">
+          <li>
+            <h3>Draft totals</h3>
+            <p>
+              The C# calculator handles line and invoice discounts, as well as
+              tax-inclusive and tax-exclusive pricing.
+            </p>
+          </li>
+          <li>
+            <h3>Client records</h3>
+            <p>
+              The Ledgerline prototype maintains client and invoice records in
+              browser storage.
+            </p>
+          </li>
+          <li>
+            <h3>Printing and backups</h3>
+            <p>
+              The standalone page prints invoices through the browser and
+              imports or exports JSON backups.
+            </p>
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="shell">
+      <span>Inolex Technologies Company Limited</span>
+      <a
+        class="footer-link"
+        href="https://github.com/inoforge/INVOICEPRO-SMART-INVOICE-SAAS"
+        >View the repository →</a
+      >
+    </footer>
+  </body>
+</html>

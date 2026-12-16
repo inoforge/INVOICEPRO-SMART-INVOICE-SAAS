@@ -64,6 +64,10 @@ Run these commands from the repository root.
 (cd frontend && npm ci && npm run lint && npm run build)
 ```
 
+## Interactive showcase
+
+The [3D project showcase](https://inoforge.github.io/INVOICEPRO-SMART-INVOICE-SAAS/) is published when GitHub Pages is enabled. To preview it locally with Python 3, run `python3 -m http.server 8000 --directory docs` from the repository root and open `http://localhost:8000/`.
+
 ## Screenshots / Demo
 
 - Screenshot — TODO
